@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/common/">
+    <File Path="Directory.Packages.props" />
+    <File Path="Directory.Build.props" />
+    <File Path=".gitignore" />
+  </Folder>
+  <Folder Name="/src/lab-5/">
+    <Project Path="src/lab-5/Lab5.Core/Lab5.Core.csproj" />
+    <Project Path="src/lab-5/Lab5.Services/Lab5.Services.csproj" />
+    <Project Path="src/lab-5/Lab5.Storage/Lab5.Storage.csproj" />
+    <Project Path="src/lab-5/Lab5/Lab5.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests\Lab5.Tests\Lab5.Tests.csproj" />
+  </Folder>
+</Solution>
