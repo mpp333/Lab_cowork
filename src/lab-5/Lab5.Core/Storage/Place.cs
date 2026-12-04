@@ -1,40 +1,36 @@
-﻿using Lab5.Core.Products;
+﻿using Lab5.Core.Common;
+using Lab5.Core.Products;
 
 namespace Lab5.Core.Storage;
 
 public sealed class Place
 {
-    public Place(long placeID, Warehouse warehouse, PlaceKind kind, decimal maximumVolumeWeight, Place? parentPlace)
+    public Place(PlaceID placeID, WarehouseID warehouseId, PlaceKind kind, VolumeWeight maximumVolumeWeight, Place? parentPlace)
     {
-        if (placeID <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(placeID), "PlaceID must be positive");
-        }
-
         PlaceID = placeID;
-        Warehouse = warehouse;
+        WarehouseID = warehouseId;
         Kind = kind;
         MaximumVolumeWeight = maximumVolumeWeight;
         ParentPlace = parentPlace;
     }
 
-    public long PlaceID { get; }
+    public PlaceID PlaceID { get; }
 
-    public Warehouse Warehouse { get; }
+    public WarehouseID WarehouseID { get; }
 
     public PlaceKind Kind { get; }
 
-    public decimal MaximumVolumeWeight { get; }
+    public VolumeWeight MaximumVolumeWeight { get; }
 
     public Place? ParentPlace { get; set; }
 
     public bool CanStoreInstance => Kind is PlaceKind.Pallet or PlaceKind.Container;
 
-    public void CheckInstancePlacementViolation(IEnumerable<decimal> currentWeights, decimal instanceWeight)
+    public Error? CheckInstancePlacementViolation(IEnumerable<VolumeWeight> currentWeights, VolumeWeight instanceWeight)
     {
         if (CanStoreInstance is false)
         {
-            throw new InvalidOperationException($"{Kind} {PlaceID} cannot store instances");
+            return CoreErrors.InstanceNotAllowed();
         }
 
         decimal total = currentWeights.Aggregate(instanceWeight, (current, weight) => current + weight);
@@ -45,21 +41,21 @@ public sealed class Place
         }
     }
 
-    public Instance Store(long id, Sku sku, DateOnly? expirationDate, IEnumerable<decimal> currentWeights)
+    public Result<Instance> Store(InstanceID id, Sku sku, DateOnly? expirationDate, IEnumerable<VolumeWeight> currentWeights)
     {
         if (sku.HasExpirationDate && expirationDate is null)
         {
-            throw new InvalidOperationException($"Sku {sku.SkuID} requires an expiration date");
+            return Result<Instance>.Failure(CoreErrors.ExpirationDateRequired());
         }
 
         if (sku.HasExpirationDate is false && expirationDate is not null)
         {
-            throw new InvalidOperationException($"Sku {sku.SkuID} doesn't have an expiration date");
+            return Result<Instance>.Failure(CoreErrors.ExpirationDateNotAllowed());
         }
 
-        CheckInstancePlacementViolation(currentWeights, sku.VolumeWeight);
+        /* CheckInstancePlacementViolation(currentWeights, sku.VolumeWeight); */
 
-        return new Instance(id, sku, expirationDate, new InstanceLocation(this.Warehouse, this));
+        return Result<Instance>.Success(new Instance(id, sku.SkuID, expirationDate, new InstanceLocation(WarehouseID, id)));
     }
 
     public bool CanContain(PlaceKind childKind)

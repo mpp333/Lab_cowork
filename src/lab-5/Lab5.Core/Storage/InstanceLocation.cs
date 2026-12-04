@@ -1,3 +1,3 @@
 ﻿namespace Lab5.Core.Storage;
 
-public record InstanceLocation(Warehouse Warehouse, Place Place);
+public record InstanceLocation(WarehouseID WarehouseID, PlaceID PlaceID);
